@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sport PDF Studio{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <script defer src="{% static 'js/studio.js' %}"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">CFA Sport</p>
+          <h1>PDF Studio</h1>
+        </div>
+        <nav class="nav">
+          <a href="{% url 'formations:catalog' %}" class="nav-link">Catalogue</a>
+          <a href="{% url 'formations:master' %}" class="nav-link">Master</a>
+          <a href="/admin/" class="nav-link">Admin</a>
+        </nav>
+      </aside>
+      <main class="content">
+        {% if messages %}
+          <div class="flash-stack">
+            {% for message in messages %}
+              <div class="flash {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

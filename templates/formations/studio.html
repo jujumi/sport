@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ formation.name }} | Studio{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Mode fiche</p>
+    <h2>{{ formation.name }}</h2>
+    <p class="lede">Studio d'edition visuelle. Tu peux deja enregistrer les overrides principaux, relancer RNCP et exporter un PDF.</p>
+  </div>
+  <div class="actions-row">
+    <form method="post" action="{% url 'formations:sync-rncp' formation.slug %}">
+      {% csrf_token %}
+      <button class="button secondary" type="submit">Resynchroniser RNCP</button>
+    </form>
+    <form method="post" action="{% url 'formations:generate-ai' formation.slug %}">
+      {% csrf_token %}
+      <button class="button secondary" type="submit">Generer brouillons IA</button>
+    </form>
+    {% if formation.rncp_url %}
+      <a class="button secondary" href="{{ formation.rncp_url }}" target="_blank" rel="noreferrer">Voir RNCP</a>
+    {% endif %}
+    <a class="button secondary" href="{% url 'formations:document' formation.slug %}" target="_blank" rel="noreferrer">Preview HTML</a>
+    <a class="button" href="{% url 'formations:export' formation.slug %}">Exporter PDF</a>
+    <a class="button ghost" href="{% url 'formations:catalog' %}">Retour catalogue</a>
+  </div>
+</section>
+
+<section class="studio-layout" x-data="studioPage()">
+  <aside class="panel inspector">
+    <h3>Bloc selectionne</h3>
+    <p class="subtle" x-text="selectedLabel"></p>
+    <div class="stack">
+      <label>Champs ignores par barré</label>
+      <textarea readonly>{{ struck_fields_json }}</textarea>
+    </div>
+    <div class="stack">
+      <label>Overrides manuels</label>
+      <textarea readonly>{{ manual_json }}</textarea>
+    </div>
+    <div class="stack">
+      <label>Layout overrides</label>
+      <textarea readonly>{{ layout_json }}</textarea>
+    </div>
+    <a class="button ghost" href="?reset_layout=1">Reinitialiser la mise en page</a>
+  </aside>
+
+  <div class="canvas-wrap">
+    {% for page in document.page_definitions %}
+      <section class="canvas-page">
+        <p class="eyebrow">Page {{ page.number }}</p>
+        <div class="a4-canvas" data-canvas {% if forloop.first %}data-layout-root{% endif %}>
+          {% for block in page.blocks %}
+            <article
+              class="canvas-block"
+              data-block
+              data-page="{{ page.number }}"
+              data-block-id="{{ block.id }}"
+              data-label="Page {{ page.number }} - {{ block.label }}"
+              style="left: {{ block.x }}mm; top: {{ block.y }}mm; width: {{ block.w }}mm; height: {{ block.h }}mm;"
+              @click="selectBlock($el)"
+            >
+              <span class="canvas-chip">{{ block.label }}</span>
+              <h3>{{ block.label }}</h3>
+              <p>
+                {% if block.id == "hero" %}
+                  Zone héro avec titre formation, sous-titre, niveau et visuel.
+                {% elif block.id == "objectives" %}
+                  Objectifs, aptitudes a l'emploi et competences.
+                {% elif block.id == "formation" %}
+                  Duree, rentrees, lieux et conditions tarifaires.
+                {% elif block.id == "prerequisites" %}
+                  Bloc pre-requis.
+                {% elif block.id == "recruitment" %}
+                  Modalites de recrutement et delais d'acces.
+                {% elif block.id == "opportunities" %}
+                  Debouches, postes, secteurs et poursuite d'etudes.
+                {% elif block.id == "accessibility" %}
+                  Accessibilite et contact referente handicap.
+                {% elif block.id == "evaluation" %}
+                  Synthèse page 2 avec blocs de compétence, modalités et critères.
+                {% else %}
+                  Zone de contenu structurée pour compétences et arguments forts.
+                {% endif %}
+              </p>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <aside class="panel inspector">
+    <h3>Edition rapide</h3>
+    <form method="post" class="stack" data-layout-form>
+      {% csrf_token %}
+      <input type="hidden" name="layout_json" value='{{ layout_json|escape }}' data-layout-input>
+      <label>Titre</label>
+      <input name="title" class="text-input" value="{{ program.hero_title }}">
+      <label>Sous-titre</label>
+      <input name="subtitle" class="text-input" value="{{ document.subtitle }}">
+      <label>Niveau</label>
+      <input name="level" class="text-input" value="{{ program.hero_level }}">
+      <label>Libelle RNCP</label>
+      <input name="rncp_label" class="text-input" value="{{ program.hero_rncp }}">
+      <label>Objectifs de la formation</label>
+      <textarea name="objectives_text">{{ program.objectives_text }}</textarea>
+      <label>Aptitudes a l'emploi</label>
+      <textarea name="aptitudes_text">{{ program.aptitudes_text }}</textarea>
+      <label>Resume premium</label>
+      <textarea name="summary">{{ document.summary }}</textarea>
+      <label>Competences (texte libre)</label>
+      <textarea name="skills">{{ document.skills_text }}</textarea>
+      <label>Duree</label>
+      <input name="duration_text" class="text-input" value="{{ program.duration_text }}">
+      <label>Rentree</label>
+      <input name="start_date" class="text-input" value="{{ program.start_dates_text }}">
+      <label>Lieux de formation</label>
+      <textarea name="locations_text">{% for line in program.location_lines %}{{ line }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea>
+      <label>Conditions tarifaires</label>
+      <textarea name="pricing_text">{{ program.pricing_text }}</textarea>
+      <label>Pre-requis</label>
+      <textarea name="prerequisites_text">{{ program.prerequisites_text }}</textarea>
+      <label>Recrutement et delais d'acces</label>
+      <textarea name="recruitment_text">{{ program.recruitment_text }}</textarea>
+      <label>Que fait le titulaire ?</label>
+      <textarea name="job_summary">{{ program.job_summary }}</textarea>
+      <label>Postes</label>
+      <textarea name="posts_text">{{ program.posts_text }}</textarea>
+      <label>Divers secteurs</label>
+      <textarea name="sectors_text">{{ program.sectors_text }}</textarea>
+      <label>Poursuite d'etudes</label>
+      <textarea name="further_study_text">{{ program.further_study_text }}</textarea>
+      <label>Page 2: blocs d'evaluation</label>
+      <div class="evaluation-editor-list">
+        {% for item in evaluation_editor_rows %}
+          <section class="evaluation-editor">
+            <label>Bloc de competence</label>
+            <input name="evaluation_block" class="text-input" value="{{ item.block }}">
+            <label>Competences detaillees</label>
+            <textarea name="evaluation_items">{% for subitem in item.items %}{{ subitem }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea>
+            <label>Modalites</label>
+            <textarea name="evaluation_modalities">{{ item.modalities }}</textarea>
+            <label>Criteres d'evaluation</label>
+            <textarea name="evaluation_criteria">{{ item.criteria }}</textarea>
+          </section>
+        {% endfor %}
+        <section class="evaluation-editor">
+          <label>Nouveau bloc</label>
+          <input name="evaluation_block" class="text-input" value="">
+          <label>Competences detaillees</label>
+          <textarea name="evaluation_items"></textarea>
+          <label>Modalites</label>
+          <textarea name="evaluation_modalities"></textarea>
+          <label>Criteres d'evaluation</label>
+          <textarea name="evaluation_criteria"></textarea>
+        </section>
+      </div>
+      <button class="button" type="submit">Enregistrer contenu + layout</button>
+    </form>
+    <div class="stack">
+      <label>Competences normalisees</label>
+      <textarea readonly>{% for item in program.competence_blocks %}Compétence · {{ item.title }}
+{% for bullet in item.bullets %}- {{ bullet }}
+{% endfor %}{% if not forloop.last %}
+
+{% endif %}{% endfor %}</textarea>
+    </div>
+    <div class="stack">
+      <label>Donnees source Sheet</label>
+      <textarea readonly>{{ source_data_json }}</textarea>
+    </div>
+    <div class="stack">
+      <label>Donnees source RNCP</label>
+      <textarea readonly>{{ rncp_json }}</textarea>
+    </div>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+static-build/
+.DS_Store
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.coverage
+playwright-report/
+test-results/

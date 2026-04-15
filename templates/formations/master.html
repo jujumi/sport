@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Master | Sport PDF Studio{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Mode master</p>
+    <h2>{{ master.name }}</h2>
+    <p class="lede">Template global des fiches. Les futures itérations brancheront ici l'édition des styles, blocs standards et propagation contrôlée.</p>
+  </div>
+  <a class="button ghost" href="{% url 'formations:catalog' %}">Retour catalogue</a>
+</section>
+
+<section class="master-grid">
+  <article class="panel">
+    <h3>Tokens de style</h3>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      <label>Accent</label>
+      <input name="style_accent" class="text-input" value="{{ style_tokens.accent }}">
+      <label>Encre</label>
+      <input name="style_ink" class="text-input" value="{{ style_tokens.ink }}">
+      <label>Fond canvas</label>
+      <input name="style_canvas" class="text-input" value="{{ style_tokens.canvas }}">
+      <label>Surface</label>
+      <input name="style_surface" class="text-input" value="{{ style_tokens.surface }}">
+      <label>Texte secondaire</label>
+      <input name="style_muted" class="text-input" value="{{ style_tokens.muted }}">
+      <label>Police titres</label>
+      <input name="style_headline_font" class="text-input" value="{{ style_tokens.headline_font }}">
+      <label>Police corps</label>
+      <input name="style_body_font" class="text-input" value="{{ style_tokens.body_font }}">
+      <div class="evaluation-editor-list">
+        {% for page in master_pages %}
+          <section class="evaluation-editor">
+            <h3>Page {{ page.number }}</h3>
+            {% for block in page.blocks %}
+              <div class="master-block-grid">
+                <strong>{{ block.id }}</strong>
+                <label>Libelle</label>
+                <input name="block_{{ page.number }}_{{ block.id }}_label" class="text-input" value="{{ block.label }}">
+                <label>X (mm)</label>
+                <input name="block_{{ page.number }}_{{ block.id }}_x" class="text-input" value="{{ block.x }}">
+                <label>Y (mm)</label>
+                <input name="block_{{ page.number }}_{{ block.id }}_y" class="text-input" value="{{ block.y }}">
+                <label>Largeur (mm)</label>
+                <input name="block_{{ page.number }}_{{ block.id }}_w" class="text-input" value="{{ block.w }}">
+                <label>Hauteur (mm)</label>
+                <input name="block_{{ page.number }}_{{ block.id }}_h" class="text-input" value="{{ block.h }}">
+              </div>
+            {% endfor %}
+          </section>
+        {% endfor %}
+      </div>
+      <button class="button" type="submit">Enregistrer le master</button>
+    </form>
+  </article>
+  <article class="panel">
+    <h3>Master actif</h3>
+    <p class="subtle">Le master pilote maintenant les couleurs, polices et positions de blocs sans passer par du JSON. Le JSON brut reste visible ci-dessous pour debug.</p>
+    <label>page_definitions JSON</label>
+    <textarea readonly>{{ page_definitions_json }}</textarea>
+    <label>style_tokens JSON</label>
+    <textarea readonly>{{ style_tokens_json }}</textarea>
+  </article>
+</section>
+{% endblock %}

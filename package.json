@@ -1,0 +1,30 @@
+{
+  "name": "sport",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jujumi/sport.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jujumi/sport/issues"
+  },
+  "homepage": "https://github.com/jujumi/sport#readme",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.2.2",
+    "alpinejs": "^3.15.11",
+    "htmx.org": "^2.0.8",
+    "interactjs": "^1.10.27",
+    "tailwindcss": "^4.2.2"
+  }
+}

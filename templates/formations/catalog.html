@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogue | Sport PDF Studio{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Pilotage</p>
+    <h2>Catalogue des formations</h2>
+    <p class="lede">Base de travail pour l'import Google Sheet, l'enrichissement RNCP et l'édition fiche par fiche.</p>
+  </div>
+  <div class="actions-row">
+    <form method="post" action="{% url 'formations:sync-sheet' %}">
+      {% csrf_token %}
+      <button class="button" type="submit">Synchroniser le Google Sheet</button>
+    </form>
+    <a class="button secondary" href="{% url 'formations:master' %}">Ouvrir le master</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>Formations</span>
+    <strong>{{ formations|length }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Master actif</span>
+    <strong>{{ master.name }}</strong>
+  </article>
+  <article class="stat-card">
+    <span>Pages par défaut</span>
+    <strong>{{ master.page_definitions.pages|length }}</strong>
+  </article>
+</section>
+
+<section class="panel">
+  {% if formations %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Formation</th>
+          <th>RNCP</th>
+          <th>Statut</th>
+          <th>Sync Sheet</th>
+          <th>Export</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for formation in formations %}
+          <tr>
+            <td>
+              <strong>{{ formation.name }}</strong>
+              <div class="subtle">{{ formation.slug }}</div>
+            </td>
+            <td>{{ formation.rncp_number|default:"-" }}</td>
+            <td><span class="pill">{{ formation.get_status_display }}</span></td>
+            <td>{{ formation.synced_from_sheet_at|date:"d/m/Y H:i"|default:"-" }}</td>
+            <td>{{ formation.exported_at|date:"d/m/Y H:i"|default:"-" }}</td>
+            <td class="actions-row">
+              <a class="button ghost" href="{{ formation.get_absolute_url }}">Ouvrir</a>
+              <a class="button secondary" href="{% url 'formations:document' formation.slug %}">Preview</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <h3>Aucune formation pour l'instant</h3>
+      <p>Le socle Django est pret. Utilise le bouton de synchronisation pour importer les formations depuis le Google Sheet.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
