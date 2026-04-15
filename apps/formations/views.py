@@ -14,7 +14,7 @@ from .services.document import build_document_context
 from .services.export import export_formation_pdf
 from .services.layout import resolve_page_definitions
 from .services.normalization import build_program_data
-from .services.rncp import fetch_rncp_page
+from .services.rncp import sync_formation_rncp
 from .services.sheet import sync_google_sheet
 
 
@@ -253,16 +253,7 @@ def sync_rncp_view(request: HttpRequest, slug: str) -> HttpResponse:
         messages.error(request, "Cette fiche n'a pas de numero RNCP.")
         return redirect("formations:studio", slug=formation.slug)
 
-    result = fetch_rncp_page(formation.rncp_number)
-    source_data, _ = FormationSourceData.objects.get_or_create(formation=formation)
-    source_data.rncp_raw = result.sections
-    source_data.rncp_html_cache = result.html
-    source_data.evaluation_blocks = result.sections.get("evaluation_blocks", [])
-    source_data.save(update_fields=["rncp_raw", "rncp_html_cache", "evaluation_blocks", "updated_at"])
-    from django.utils import timezone
-
-    formation.synced_from_rncp_at = timezone.now()
-    formation.save(update_fields=["synced_from_rncp_at", "updated_at"])
+    sync_formation_rncp(formation)
     messages.success(request, "RNCP synchronise pour cette fiche.")
     return redirect("formations:studio", slug=formation.slug)
 

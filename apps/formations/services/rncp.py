@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 import requests
 from bs4 import BeautifulSoup
+from django.utils import timezone
+
+from apps.formations.models import FormationSourceData
 
 
 @dataclass
@@ -152,3 +155,15 @@ def fetch_rncp_page(rncp_number: str) -> RncpFetchResult:
     sections["certification_title"] = certification_title
     sections["evaluation_blocks"] = evaluation_blocks
     return RncpFetchResult(rncp_number=rncp_number, url=url, title=title, html=response.text, sections=sections)
+
+
+def sync_formation_rncp(formation):
+    result = fetch_rncp_page(formation.rncp_number)
+    source_data, _ = FormationSourceData.objects.get_or_create(formation=formation)
+    source_data.rncp_raw = result.sections
+    source_data.rncp_html_cache = result.html
+    source_data.evaluation_blocks = result.sections.get("evaluation_blocks", [])
+    source_data.save(update_fields=["rncp_raw", "rncp_html_cache", "evaluation_blocks", "updated_at"])
+    formation.synced_from_rncp_at = timezone.now()
+    formation.save(update_fields=["synced_from_rncp_at", "updated_at"])
+    return result

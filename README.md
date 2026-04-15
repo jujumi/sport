@@ -40,10 +40,24 @@ Puis ouvrir:
 ```bash
 python manage.py bootstrap_demo
 python manage.py sync_sheet
+python manage.py snapshot_sheet
+python manage.py sync_sheet --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx
 python manage.py sync_rncp tp-animateur-loisir-tourisme
 python manage.py generate_ai_drafts tp-animateur-loisir-tourisme
 python manage.py export_pdf tp-animateur-loisir-tourisme
+python manage.py build_program_batch --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx
 ```
+
+## Workflow rapide de production
+
+Pour figer le Google Sheet localement puis produire toutes les fiches d'un coup :
+
+```bash
+python manage.py snapshot_sheet
+python manage.py build_program_batch --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx
+```
+
+Le snapshot `.xlsx` reste local et n'est pas versionne.
 
 ## Documentation
 

@@ -3,8 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from io import BytesIO
+from pathlib import Path
 
 import requests
+from django.conf import settings
 from django.utils import timezone
 from django.utils.text import slugify
 from openpyxl import load_workbook
@@ -99,10 +101,11 @@ def _effective_cell(sheet, row_idx: int, col_idx: int, merged_lookup: dict):
     return sheet.cell(anchor[0], anchor[1])
 
 
-def _load_sheet_rows():
-    response = requests.get(SHEET_EXPORT_URL, timeout=45)
-    response.raise_for_status()
-    workbook = load_workbook(BytesIO(response.content), data_only=False)
+def _load_workbook_from_bytes(content: bytes):
+    return load_workbook(BytesIO(content), data_only=False)
+
+
+def _load_sheet_rows_from_workbook(workbook):
     sheet = workbook[SHEET_NAME]
     merged_lookup = _build_merged_lookup(sheet)
     headers = [sheet.cell(1, col).value for col in range(1, sheet.max_column + 1)]
@@ -136,6 +139,33 @@ def _load_sheet_rows():
         rows.append(values)
 
     return rows
+
+
+def _download_sheet_bytes() -> bytes:
+    response = requests.get(SHEET_EXPORT_URL, timeout=45)
+    response.raise_for_status()
+    return response.content
+
+
+def download_google_sheet_snapshot(destination: str | Path | None = None) -> Path:
+    content = _download_sheet_bytes()
+    if destination:
+        path = Path(destination)
+    else:
+        snapshot_dir = Path(settings.BASE_DIR) / "data" / "sheet_snapshots"
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        path = snapshot_dir / f"google-sheet-{timezone.now():%Y%m%d-%H%M%S}.xlsx"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+    return path
+
+
+def _load_sheet_rows(snapshot_path: str | Path | None = None):
+    if snapshot_path:
+        workbook = _load_workbook_from_bytes(Path(snapshot_path).read_bytes())
+    else:
+        workbook = _load_workbook_from_bytes(_download_sheet_bytes())
+    return _load_sheet_rows_from_workbook(workbook)
 
 
 def _group_key(row: dict) -> tuple[str, str]:
@@ -206,10 +236,17 @@ def _pick_formation(row: dict) -> Formation | None:
 
 
 def sync_google_sheet(master: MasterTemplate | None = None) -> SheetSyncResult:
+    return sync_google_sheet_from_source(master=master)
+
+
+def sync_google_sheet_from_source(
+    master: MasterTemplate | None = None,
+    snapshot_path: str | Path | None = None,
+) -> SheetSyncResult:
     master = master or MasterTemplate.get_active()
     result = SheetSyncResult()
 
-    for row in _group_rows(_load_sheet_rows()):
+    for row in _group_rows(_load_sheet_rows(snapshot_path=snapshot_path)):
         title = row.get("intitule", "").strip()
         if not title:
             result.skipped += 1

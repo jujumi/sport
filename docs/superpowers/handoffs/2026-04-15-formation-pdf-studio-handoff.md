@@ -11,6 +11,7 @@ Construire un outil interne single-user qui permet de :
 5. exporter une fiche PDF premium A4.
 
 Le besoin principal n'est pas l'automatisation pure, mais la rapidite de production avec correction manuelle facile.
+Le besoin immediat evolue vers un mode one-shot : figer un snapshot local du Google Sheet puis produire rapidement toutes les fiches programmes en batch.
 
 ## Perimetre valide avec l'utilisateur
 
@@ -45,12 +46,15 @@ Le besoin principal n'est pas l'automatisation pure, mais la rapidite de product
 - support optionnel de l'API OpenAI si `OPENAI_API_KEY` est defini ;
 - sauvegarde des overrides manuels ;
 - sauvegarde du layout local du canevas ;
-- export PDF Playwright.
+- export PDF Playwright ;
+- workflow snapshot local `.xlsx` + batch de production complet.
 
 ### Flux verifies
 
 - `python manage.py check`
 - `python manage.py sync_sheet`
+- `python manage.py snapshot_sheet`
+- `python manage.py build_program_batch --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx --only tp-animateur-loisir-tourisme`
 - `python manage.py sync_rncp tp-animateur-loisir-tourisme`
 - `python manage.py generate_ai_drafts tp-animateur-loisir-tourisme`
 - ouverture de :
@@ -81,10 +85,22 @@ Le besoin principal n'est pas l'automatisation pure, mais la rapidite de product
 
 - `apps/formations/services/sheet.py`
   - telecharge le Google Sheet ;
+  - peut aussi travailler depuis un snapshot `.xlsx` local ;
   - propage les cellules fusionnees ;
   - detecte les champs barres ;
   - regroupe les lignes par formation ;
   - agrege `ufa[]`.
+
+- `apps/formations/management/commands/snapshot_sheet.py`
+  - fige le Google Sheet dans `data/sheet_snapshots/`.
+
+- `apps/formations/management/commands/build_program_batch.py`
+  - pipeline one-shot :
+    - import Sheet ;
+    - sync RNCP ;
+    - enrichissement IA ;
+    - export PDF ;
+    - recapitulatif de lot.
 
 - `apps/formations/services/rncp.py`
   - telecharge France Competences ;
@@ -183,6 +199,10 @@ Le besoin principal n'est pas l'automatisation pure, mais la rapidite de product
 6. le studio reste partiellement mixte :
    - une partie des champs est bien structuree ;
    - d'autres zones restent encore en override texte libre.
+
+7. la priorite operationnelle actuelle est la production batch one-shot :
+   - pas besoin de synchro continue dans l'immediat ;
+   - mieux vaut figer un `.xlsx` local pour stabiliser la campagne d'exports.
 
 ## Priorites recommandees pour la suite
 

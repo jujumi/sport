@@ -44,6 +44,31 @@ Attendu :
 - groupes multi-lignes agregees ;
 - champs barres ignores.
 
+### Figer un snapshot local du Sheet
+
+```bash
+python manage.py snapshot_sheet
+```
+
+Attendu :
+
+- creation d'un fichier `.xlsx` local dans `data/sheet_snapshots/` ;
+- usage one-shot sans dependance a une synchro continue ;
+- aucun snapshot versionne dans git.
+
+### Produire toutes les fiches en batch
+
+```bash
+python manage.py build_program_batch --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx
+```
+
+Options utiles :
+
+- `--only <slug>` pour une fiche ;
+- `--limit N` pour un petit lot ;
+- `--skip-rncp`, `--skip-ai`, `--skip-export` selon le besoin ;
+- `--download-snapshot` pour telecharger puis lancer le batch en une commande.
+
 ### Resynchroniser une fiche RNCP
 
 ```bash
@@ -81,14 +106,13 @@ Sortie :
 ## Smoke test recommande
 
 1. `python manage.py check`
-2. `python manage.py sync_sheet`
-3. `python manage.py sync_rncp tp-animateur-loisir-tourisme`
-4. `python manage.py generate_ai_drafts tp-animateur-loisir-tourisme`
-5. ouvrir :
+2. `python manage.py snapshot_sheet`
+3. `python manage.py build_program_batch --file data/sheet_snapshots/google-sheet-YYYYMMDD-HHMMSS.xlsx --only tp-animateur-loisir-tourisme`
+4. ouvrir :
    - `/formations/tp-animateur-loisir-tourisme/`
    - `/formations/tp-animateur-loisir-tourisme/document/`
    - `/master/`
-6. `python manage.py export_pdf tp-animateur-loisir-tourisme`
+5. verifier le PDF genere dans `media/exports/`
 
 ## Ou regarder selon le besoin
 
@@ -162,3 +186,4 @@ Sortie :
 - ne pas ecraser les overrides manuels lors des synchros ;
 - rester non destructif vis-a-vis des donnees locales ;
 - garder une voie de correction visuelle simple.
+- privilegier le workflow snapshot + batch tant que la priorite est la production one-shot.
