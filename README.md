@@ -63,5 +63,6 @@ Le snapshot `.xlsx` reste local et n'est pas versionne.
 
 - spec : `docs/superpowers/specs/2026-04-15-formation-pdf-studio-design.md`
 - plan : `docs/superpowers/plans/2026-04-15-formation-pdf-studio-implementation-plan.md`
+- todo : `docs/superpowers/plans/2026-04-15-formation-pdf-studio-todo.md`
 - handoff : `docs/superpowers/handoffs/2026-04-15-formation-pdf-studio-handoff.md`
 - runbook : `docs/superpowers/handoffs/2026-04-15-formation-pdf-studio-runbook.md`
